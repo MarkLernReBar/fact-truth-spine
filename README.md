@@ -2,11 +2,11 @@
 
 **Prevent AI research pipelines from promoting prompt-injected HTML, fabricated quotes, stale snapshots, or frozen-fixture tests into accepted facts and live provider claims.**
 
-`fact-truth-spine` runs on Python 3.11+ with zero runtime dependencies. It pairs active-HTML content sanitization and four prompt-injection detectors with exact `normalized_text[start:end]` offset verification, deterministic UUIDv5 receipt spines, append-only fact revisions in memory or SQLite, and SHA-256 credential-bound provider certification.
+`fact-truth-spine` runs on Python 3.11+ with zero runtime dependencies. It pairs active-HTML content sanitization, four prompt-injection detectors, exact `normalized_text[start:end]` offset verification, deterministic UUIDv5 receipt spines, a six-stage provenance DAG eligibility resolver, a nine-dimension 3-valued supply-safety compiler, a three-layer ICP rules compiler, a calibrated five-class failure tribunal, and SHA-256 credential-bound provider certification.
 
 [![CI](https://github.com/MarkLernReBar/fact-truth-spine/actions/workflows/ci.yml/badge.svg)](https://github.com/MarkLernReBar/fact-truth-spine/actions/workflows/ci.yml)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
-![Tests: 37 passed](https://img.shields.io/badge/tests-37%20passed-brightgreen)
+![Tests: 47 passed](https://img.shields.io/badge/tests-47%20passed-brightgreen)
 ![Dependencies: stdlib only](https://img.shields.io/badge/deps-stdlib%20only-brightgreen)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 
@@ -19,6 +19,7 @@
 | Unaudited fact overwrites and silent conflicts | Mutate a single `facts` row in place and treat re-ingested stale snapshots as fresh. | `compile_fact_sheet` emits append-only `AcceptedFactRevision` records linked to validated spans, policy decisions, and source-anchored validity windows. `select_current_fact` resolves revisions plus `FactInvalidation` rows and raises `CurrentFactConflictError` on duplicate current revisions. |
 | Non-deterministic logs and retry drift | Assign random UUIDs per retry and drop failed stage traces, making replay audits impossible. | Every stage emits a `ComponentReceipt` whose `receipt_id` is a deterministic UUIDv5 over `(organization_id, campaign_id, run_id, stage_id, component_id, attempt, input_digest)`. `validate_receipt_spine` rejects missing parents, cross-tenant links, cycles, and conflicting replay payloads. |
 | Calling mocked adapter tests live quality proof | Ship green unit tests against frozen JSON fixtures and claim live behavioral quality across providers. | `build_provider_certification_scope` binds a complete 126-episode reconciled live matrix to an opaque `sha256:` `credential_configuration_ref` without exposing secret bytes, keeps every `frozen_response` row at `behavioral_quality_certified=False`, and rejects promotion in `validate_provider_certification_scope`. |
+| Stale eligibility verdicts, missing provenance links, or overwritten overrides | Serve cached eligibility booleans without checking stage DAG order or TTLs, wipe user overrides on ICP recompile, or act on coin-flip model verdicts. | `resolve_eligibility` checks optimistic revisions, `valid_until`, and the full 6-stage DAG (`evidence_retrieval` through `eligibility_gate`). `compile_supply_safety` applies `pass`, `block`, and `abstain` algebra across 9 dimensions with ranked evidence tiers. `ThreeLayerIcpCompiler` preserves path-keyed user overrides across recompiles, and `FailureTribunal` routes uncertain probabilities to `needs_human_review`. |
 
 ## Verify in 30 seconds
 
@@ -102,6 +103,15 @@ Each pipeline function (`sanitize_evidence`, `resolve_entity`, `validate_candida
 - Live behavioral certification requires an exact reconciled episode count (`tenant_count * case_count * repeat_count`, default `2 * 21 * 3 = 126`), completed status, positive request counts, and valid opaque `sha256:` operation references.
 - Every `adapter_conformance` entry carries `evidence_kind="frozen_response"` and `behavioral_quality_certified=False`. `validate_provider_certification_scope` raises `ProviderCertificationError` if any frozen entry claims behavioral certification or omits required `excluded_claims`.
 
+### Six-stage eligibility DAG, supply safety, ICP compiler, and failure tribunal
+
+Four zero-dependency modules extend the truth spine from raw evidence through eligibility and human escalation:
+
+- `eligibility_dag.py` validates the six-stage provenance DAG (`evidence_retrieval`, `fact_extract`, `evidence_validate`, `claim_adjudicate`, `fact_compile`, `eligibility_gate`) with SHA-256 payload and output digests, chronological parent-child receipt ordering, `valid_until` expiry, invalidation checks, and optimistic `expected_verdict_id` and `expected_revision` guards.
+- `supply_safety.py` compiles accepted facts across nine dimensions (`domain`, `identity`, `saturation`, `activity`, `work_history`, `verification`, `persona`, `deliverability`, `promotion`) using 3-valued `pass`, `block`, and `abstain` algebra (`block` dominates `abstain`, and `abstain` dominates `pass`), ranked evidence tiers, minimum independent source counts, freshness SLOs, and valid prior verification carry-forward.
+- `icp_compiler.py` implements a three-layer deterministic compiler (`Blueprint`, `Compiled Defaults`, and surviving path-keyed `User Overrides`) with bounded schema validation, per-rule field provenance, and idempotent recompilation.
+- `failure_tribunal.py` adjudicates `identity_conflict`, `company_as_person`, `quote_missing`, `content_integrity_failed`, and `source_conflict` through a port-injected calibrated backend, routing any verdict below `decisive_threshold` (default `0.90`) to `needs_human_review`.
+
 ### Layout
 
 ```text
@@ -112,11 +122,15 @@ src/fact_truth_spine/
   contracts.py           EvidenceDocument, CandidateClaim, AcceptedFactRevision, ComponentReceipt
   compiler_contracts.py  AgentEvidenceSpan, FieldContract, FieldAcceptancePolicy, StageResult
   compiler_services.py   sanitize_evidence, validate_candidate_claims, adjudicate_claim, compile_fact_sheet
+  eligibility_dag.py     6-stage provenance DAG validator, valid_until expiry, optimistic revision resolver
+  supply_safety.py       9-dimension 3-valued supply-safety compiler with ranked evidence tiers and SLOs
+  icp_compiler.py        3-layer Blueprint -> Compiled Defaults -> surviving User Overrides compiler
+  failure_tribunal.py    calibrated 5-class failure tribunal with confidence-band human escalation
   certification.py       credential_configuration_ref, build/validate_provider_certification_scope
   store.py               TruthSpineStore, InMemoryTruthSpineStore, SQLiteTruthSpineStore
 examples/
-  demo.py                offline proof covering HTML injection, exact spans, UUIDv5 spine, and certification
-tests/                   37 tests covering sanitizer, contracts, stores, services, and certification
+  demo.py                offline proof covering sanitization, spans, spine, supply safety, ICP, and tribunal
+tests/                   47 tests covering all modules, stores, compilers, DAG checks, and certification
 .github/workflows/ci.yml ruff, mypy, pytest, demo, and wheel build on Python 3.11-3.14
 ```
 

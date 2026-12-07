@@ -34,6 +34,7 @@ from fact_truth_spine import (
     EvidenceValidationRequest,
     FactCompilationItem,
     FactCompilationRequest,
+    FailureTribunal,
     FieldAcceptancePolicy,
     FieldContract,
     PiiClass,
@@ -44,10 +45,12 @@ from fact_truth_spine import (
     RiskTier,
     SQLiteTruthSpineStore,
     StageExecutionContext,
+    ThreeLayerIcpCompiler,
     ValidationDisposition,
     adjudicate_claim,
     build_provider_certification_scope,
     compile_fact_sheet,
+    compile_supply_safety,
     sanitize_evidence,
     validate_candidate_claims,
     validate_provider_certification_scope,
@@ -334,7 +337,67 @@ def main() -> int:
     except ProviderCertificationError:
         _ok("refused promoting frozen anthropic adapter conformance to live behavioral quality")
 
-    print("\nDEMO PASSED: HTML sanitization, exact spans, UUIDv5 spine, fail-closed quotes, cert")
+    print("5. 9-dimension supply safety, 3-layer ICP compiler, and calibrated failure tribunal")
+    supply_facts = [
+        {
+            "fact_revision_id": f"fr-{k}",
+            "field_key": k,
+            "value": v,
+            "evidence_ids": [f"ev-{k}"],
+            "valid_from": (now - timedelta(minutes=5)).isoformat(),
+            "valid_until": (now + timedelta(days=7)).isoformat(),
+        }
+        for k, v in (
+            ("domain", "https://northstar.example"),
+            ("workspace_identity", "ws-demo"),
+            ("account_identity", "acct-northstar"),
+            ("contact_identity", "contact-1"),
+            ("account_contact_count", 1),
+            ("recent_activity", "none"),
+            ("confirmed_work_history", "false"),
+            ("verification_status", "verified"),
+            ("persona", "owner"),
+            ("deliverability", "deliverable"),
+            ("priority_score", 82),
+            ("available_contact_count", 1),
+        )
+    ]
+    safety = compile_supply_safety(facts=supply_facts, policy={}, evaluated_at=now)
+    assert safety.status == "pass"
+    _ok(
+        "compiled 9 supply-safety dimensions (status=pass, "
+        f"score={safety.snapshot['dimensions']['promotion']['value']['score']})"
+    )
+
+    icp = ThreeLayerIcpCompiler(workspace_id="ws-demo")
+    icp.save_blueprint(
+        {"name": "Mid-Market Ops", "readiness": {"min_score": 70, "require_evidence": True}}
+    )
+    icp.compile()
+    icp.update_overrides(set_values={"readiness_rules.icp_alignment.min_score": 85})
+    icp.save_blueprint({"name": "Mid-Market Ops v2", "readiness": {"min_score": 65}})
+    icp.compile()
+    effective = icp.effective_config()
+    assert effective is not None
+    assert effective["readiness_rules"]["icp_alignment"]["min_score"] == 85
+    _ok("3-layer ICP recompile preserved user override (min_score=85 over default 65)")
+
+    class _DemoTribunalBackend:
+        def evaluate(self, *, state, question_id, question):
+            return {
+                "choice": "supports",
+                "probabilities": {"supports": 0.61, "contradicts": 0.19, "says_nothing": 0.20},
+                "confidence": 0.61,
+            }
+
+    verdict = FailureTribunal(_DemoTribunalBackend()).adjudicate_quote_missing(
+        {"quote": "Rapid expansion", "claim": "240 staff"}
+    )
+    assert verdict.escalation.needs_human_review is True
+    assert verdict.escalation.failure_code == "needs_human_review"
+    _ok("calibrated failure tribunal routed uncertain 0.61 quote verdict to needs_human_review")
+
+    print("\nDEMO PASSED: HTML sanitization, spans, UUIDv5 spine, supply safety, ICP, tribunal")
     return 0
 
 
