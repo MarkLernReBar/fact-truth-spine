@@ -123,23 +123,19 @@ tests/                   37 tests covering sanitizer, contracts, stores, service
 <!-- PORTFOLIO_STACK_START -->
 ## Part of the Proof-Carrying Agents stack
 
-Every repository under [`MarkLernReBar`](https://github.com/MarkLernReBar) replaces an agent guess with a mechanical proof.
+This repository belongs to **Layer 1. Honest perception and grounded decisions** in Mark Lerner's open-source [Proof-Carrying Agents portfolio](https://github.com/MarkLernReBar). Every repository replaces prompt guesswork with a mechanical check you can verify offline.
 
-| Layer | Repository | Mechanical guarantee |
-| --- | --- | --- |
-| Perception and decisions | [`decision-spec`](https://github.com/MarkLernReBar/decision-spec) | Selection over generation makes hallucinated citations unrepresentable |
-| Perception and decisions | [`fact-truth-spine`](https://github.com/MarkLernReBar/fact-truth-spine) (this repo) | Prompt-injection sanitization, exact offset spans, UUIDv5 receipts, and credential-bound provider certification |
-| Perception and decisions | [`evidence-web`](https://github.com/MarkLernReBar/evidence-web) | Per-hop DNS pinning and structural CAPTCHA guards block SSRF and fake empty results |
-| Perception and decisions | [`mail-oracle`](https://github.com/MarkLernReBar/mail-oracle) | RFC 1035 DNS topology and a 4-tier colleague lattice replace blind email guessing |
-| Perception and decisions | [`measured-osint-skills`](https://github.com/MarkLernReBar/measured-osint-skills) | Holdout-measured OSINT playbooks backed by stdlib identity and write guards |
-| Tools, streams, and effects | [`langgraph-tenant-memory`](https://github.com/MarkLernReBar/langgraph-tenant-memory) | Transaction-local `SET LOCAL search_path` pools, zero-fallback tenant routing, and grant-monotonic 4-window memory mounts |
-| Tools, streams, and effects | [`mcp-grant-proxy`](https://github.com/MarkLernReBar/mcp-grant-proxy) | Zero raw API keys inside the agent process via single-use HMAC-SHA256 grants |
-| Tools, streams, and effects | [`agui-replay-ledger`](https://github.com/MarkLernReBar/agui-replay-ledger) | Crash-safe, tenant-isolated, hash-chained AG-UI stream replay in one SQLite file |
-| Tools, streams, and effects | [`django-tenant-outbox`](https://github.com/MarkLernReBar/django-tenant-outbox) | Pre-effect authority checks and two-phase effect-once idempotency prevent double-charges |
-| Evals and governance | [`agent-behavior-eval`](https://github.com/MarkLernReBar/agent-behavior-eval) | Paired A/B workspaces, negative controls, and null-replay calibration expose fake eval wins |
-| Evals and governance | [`arch-check`](https://github.com/MarkLernReBar/arch-check) | AST import boundaries and repo-verified YAML claims block architecture drift in CI |
-| Fleet operations | [`survive-cap`](https://github.com/MarkLernReBar/survive-cap) | Kaplan-Meier survival curves and SHA-256 snapshot seals stop 2.4x queue overbooking |
-| Fleet operations | [`bb-change-gate`](https://github.com/MarkLernReBar/bb-change-gate) | Zero-LLM `flock` SHA-256 gate skips unchanged cron ticks at $0 |
+| Repository | Mechanical guarantee |
+| --- | --- |
+| [decision-spec](https://github.com/MarkLernReBar/decision-spec) | YAML decision compiler with selection over generation and conformal calibration |
+| [evidence-web](https://github.com/MarkLernReBar/evidence-web) | SSRF DNS-pinned web fetch, HTTP 200 CAPTCHA guards, and CDP render checks |
+| [quotebank](https://github.com/MarkLernReBar/quotebank) | Zero-AWS TypeScript HMAC search relays, R2 Page Bank, DO pacer, and 0ms quote verification |
+| **fact-truth-spine** (this repo) | Prompt-injection HTML sanitizer, exact-offset UUIDv5 fact spine, and provider certification |
+| [mail-oracle](https://github.com/MarkLernReBar/mail-oracle) | Pure-Python RFC 1035 DNS topology, 4-tier email lattice, and zero-false-verified QA |
+| [measured-osint-skills](https://github.com/MarkLernReBar/measured-osint-skills) | Holdout-measured OSINT agent skills with explicit refusal contracts |
+| [mobile-intel-waterfall](https://github.com/MarkLernReBar/mobile-intel-waterfall) | 4-tier early-stop mobile discovery waterfall with cached Twilio Lookup validation |
+
+Explore all 6 layers and the complete architecture map on the [MarkLernReBar profile](https://github.com/MarkLernReBar).
 <!-- PORTFOLIO_STACK_END -->
 
 ## License
